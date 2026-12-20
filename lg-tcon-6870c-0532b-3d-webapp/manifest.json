@@ -1,0 +1,10 @@
+{
+  "name": "LG 6870C-0532B T-Con 3D Inspector & Bypass Simulator",
+  "short_name": "T-Con 3D",
+  "description": "شبیه‌ساز سه‌بعدی تعاملی برد T-Con مدل LG 6870C-0532B با مسیرهای GIP و حالت بایپس",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070d19",
+  "theme_color": "#0b1120",
+  "orientation": "any"
+}

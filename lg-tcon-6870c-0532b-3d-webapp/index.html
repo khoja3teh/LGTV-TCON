@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شبیه‌ساز سه‌بعدی برد T-Con مدل LG 6870C-0532B | نقشه مسیرها و بایپس</title>
+  <meta name="description" content="مدل سه‌بعدی تعاملی و مهندسی برد T-Con تلویزیون ال‌جی 6870C-0532B با مسیرهای دقیق VGH_ODD، VGH_EVEN، CLK1-6، نمای X-Ray و شبیه‌ساز حالت بایپس" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- 2D Projected Labels Overlay -->
+  <div id="labels-layer"></div>
+
+  <!-- Top Bar & Main Mode Switcher -->
+  <header class="top-bar">
+    <div class="brand-box">
+      <button id="btn-toggle-sidebar" class="icon-btn mobile-only" title="منوی ابزارها" aria-label="منوی ابزارها">☰</button>
+      <div class="brand-text">
+        <h1>LG 6870C-0532B <span class="badge-chip">T-Con 3D</span></h1>
+        <p>V15 FHD DRD_non-scaning_v0.2 • 49LK6100PVA</p>
+      </div>
+    </div>
+
+    <!-- Primary Mode Switcher: Normal vs Bypass -->
+    <div class="mode-switcher" role="group" aria-label="تغییر حالت عملکرد برد">
+      <button id="btn-mode-normal" class="mode-btn active" data-mode="normal">
+        <span class="dot dot-normal"></span>
+        حالت عادی (برد فابریک)
+      </button>
+      <button id="btn-mode-bypass" class="mode-btn" data-mode="bypass">
+        <span class="dot dot-bypass"></span>
+        حالت بایپس (تعمیر و سیم‌کشی)
+      </button>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-reset-view" class="ghost-btn" title="بازگشت به نمای اولیه">↺ نمای اولیه</button>
+      <button id="btn-help" class="ghost-btn" title="راهنمای کنترل‌ها">؟ راهنما</button>
+    </div>
+  </header>
+
+  <!-- Right Control Panel (RTL Sidebar) -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header mobile-only">
+      <span>پنل کنترل مهندسی</span>
+      <button id="btn-close-sidebar" class="icon-btn">✕</button>
+    </div>
+
+    <!-- Bypass Control Card (visible only in Bypass Mode) -->
+    <section id="bypass-panel" class="panel-card bypass-card hidden">
+      <div class="card-head">
+        <h2>⚡ تنظیمات حالت بایپس</h2>
+        <button id="btn-turn-off-bypass" class="btn-danger-sm">خاموش کردن بایپس ✕</button>
+      </div>
+
+      <div class="control-group">
+        <label class="group-label">۱. محل ایزوله‌سازی از U11:</label>
+        <div class="seg-control">
+          <button class="seg-btn active" data-iso="resistors">برداشتن R104 / R111</button>
+          <button class="seg-btn" data-iso="cn4_cut">برش قبل از CN4</button>
+        </div>
+        <p id="iso-hint" class="mini-hint">توصیه‌شده: برداشتن مقاومت‌های 0Ω (R104 و R111) بدون آسیب به ترک برد و کاملاً قابل برگشت.</p>
+      </div>
+
+      <div class="control-group">
+        <label class="group-label">۲. روش سیم‌کشی جامپر:</label>
+        <div class="seg-control">
+          <button class="seg-btn active" data-method="split">روش ۲: VGH + VGL (توصیه‌شده)</button>
+          <button class="seg-btn" data-method="both_vgh">روش ۱: هر دو به VGH</button>
+        </div>
+      </div>
+
+      <div id="swap-container" class="control-group">
+        <button id="btn-swap-odd-even" class="btn-accent-full">
+          ⇄ جابجایی ODD ↔ EVEN
+        </button>
+        <div id="bypass-summary" class="wiring-summary">
+          <div><span class="wire-pill wire-red">سیم قرمز (+28V)</span> VGH → <strong>VGH_ODD</strong></div>
+          <div><span class="wire-pill wire-blue">سیم آبی (-5V)</span> VGL → <strong>VGH_EVEN</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Camera Presets -->
+    <section class="panel-card">
+      <div class="card-head">
+        <h2>🎥 زوایای دوربین ماکرو</h2>
+      </div>
+      <div class="cam-grid">
+        <button class="cam-btn active" data-cam="iso">نمای سه‌بعدی کلی</button>
+        <button class="cam-btn" data-cam="top2d">نمای 2D از بالا</button>
+        <button class="cam-btn" data-cam="cn4">ماکرو CN4 + تست‌پدها</button>
+        <button class="cam-btn" data-cam="u11">ماکرو U11 + R104/R111</button>
+        <button class="cam-btn" data-cam="cn3">ماکرو CN3 (راست)</button>
+        <button class="cam-btn" data-cam="power">ماکرو CN1 + فیوز F1</button>
+        <button class="cam-btn full-span" data-cam="back">پشت برد (Back Layer)</button>
+      </div>
+    </section>
+
+    <!-- 6 Critical Signals Filter -->
+    <section class="panel-card">
+      <div class="card-head">
+        <h2>🔌 ۶ مسیر حیاتی GIP و تغذیه</h2>
+        <button id="btn-bypass-nets-only" class="text-btn">فقط مسیرهای بایپس</button>
+      </div>
+      <div id="signals-list" class="signals-list"></div>
+    </section>
+
+    <!-- Layers & X-Ray Controls -->
+    <section class="panel-card">
+      <div class="card-head">
+        <h2>🔬 لایه‌ها و حالت X-Ray</h2>
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span>شفافیت برد (X-Ray)</span>
+          <span id="xray-val" class="mono-val">0%</span>
+        </div>
+        <input id="slider-xray" type="range" min="0" max="85" value="0" step="5" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span>زاویه نور چراغ بازرسی</span>
+          <span id="light-val" class="mono-val">45°</span>
+        </div>
+        <input id="slider-light" type="range" min="0" max="360" value="45" step="5" />
+      </div>
+
+      <div class="toggles-grid">
+        <label class="toggle-item">
+          <input type="checkbox" id="chk-top-traces" checked />
+          <span>مسیرهای لایه رو (Top)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chk-back-traces" checked />
+          <span>مسیرهای پشت / داخلی</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chk-labels" checked />
+          <span>برچسب‌های شناور</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chk-flow" checked />
+          <span>انیمیشن جریان سیگنال</span>
+        </label>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Left Inspector Card (Details of clicked pin/component/trace) -->
+  <section id="inspector-card" class="inspector-card">
+    <div class="inspector-head">
+      <span id="insp-badge" class="insp-badge">آماده بازرسی</span>
+      <button id="btn-clear-selection" class="icon-btn-sm hidden" title="لغو انتخاب">✕</button>
+    </div>
+    <h3 id="insp-title">روی هر مسیر، پین یا قطعه کلیک کنید</h3>
+    <div id="insp-meta" class="insp-meta">
+      <span class="meta-pill">ولتاژ: —</span>
+      <span class="meta-pill">لایه: رو / پشت</span>
+    </div>
+    <p id="insp-desc" class="insp-desc">
+      برای چرخش برد کلیک چپ بکشید، با اسکرول زوم کنید و روی هر نقطه از برد <strong>دابل‌کلیک</strong> کنید تا دوربین دقیقاً روی همان نقطه زوم شود.
+    </p>
+    <div id="insp-tip" class="insp-tip hidden"></div>
+  </section>
+
+  <!-- Hover Tooltip -->
+  <div id="hover-tooltip" class="hover-tooltip hidden"></div>
+
+  <!-- Status Bar Bottom -->
+  <footer class="bottom-bar">
+    <span id="status-mode-text">وضعیت: <strong>حالت عادی (برد فابریک)</strong></span>
+    <span class="sep">|</span>
+    <span>CN4 و CN3: پین ۱ سمت راست (▲) تا پین ۵۰ سمت چپ</span>
+    <span class="sep desktop-only">|</span>
+    <span class="desktop-only">دابل‌کلیک روی برد = زوم میکروسکوپی</span>
+  </footer>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>راهنمای استفاده از شبیه‌ساز سه‌بعدی LG 6870C-0532B</h3>
+        <button id="btn-close-help" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li><strong>چرخش ۳۶۰ درجه:</strong> کلیک چپ (یا یک انگشت در موبایل) و کشیدن روی صفحه.</li>
+          <li><strong>جابجایی (Pan):</strong> کلیک راست (یا دو انگشت در موبایل) و کشیدن.</li>
+          <li><strong>زوم میکروسکوپی:</strong> چرخ ماوس (یا Pinch در موبایل) یا <strong>دابل‌کلیک</strong> روی هر قطعه/پین.</li>
+          <li><strong>بازرسی مسیرها:</strong> روی هر مسیر، پین کانکتور (`CN4`/`CN3`/`CN1`)، تست‌پد یا مقاومت (`R104`/`R111`) کلیک کنید تا کل شبکه آن هایلایت شود.</li>
+          <li><strong>حالت X-Ray:</strong> با بالا بردن اسلایدر شفافیت، می‌توانید مسیرهای زیر برد و Viaهای اتصال بین لایه رو و پشت را همزمان ببینید.</li>
+          <li><strong>حالت بایپس:</strong> از نوار بالا دکمه «حالت بایپس» را بزنید تا نقاط برداشتن مقاومت‌ها/برش و سیم‌کشی جامپرها به `VGH (+28V)` و `VGL (-5V)` نمایش داده شود.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
